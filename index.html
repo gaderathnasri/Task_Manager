@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TaskFlow — Task Manager</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <span class="logo-icon"><i class="fa-solid fa-bolt"></i></span>
+        <span class="logo-text">TaskFlow</span>
+      </div>
+      <button class="sidebar-toggle" id="sidebarToggle"><i class="fa-solid fa-bars"></i></button>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-label">Workspace</div>
+      <a href="#" class="nav-item active" data-view="board"><i class="fa-solid fa-table-columns"></i><span>Board View</span></a>
+      <a href="#" class="nav-item" data-view="list"><i class="fa-solid fa-list-ul"></i><span>List View</span></a>
+      <a href="#" class="nav-item" data-view="analytics"><i class="fa-solid fa-chart-bar"></i><span>Analytics</span></a>
+
+      <div class="nav-label" style="margin-top:24px;">Labels</div>
+      <div class="label-filters">
+        <button class="label-btn active" data-filter="all"><span class="dot dot-all"></span>All Tasks</button>
+        <button class="label-btn" data-filter="urgent"><span class="dot dot-urgent"></span>Urgent</button>
+        <button class="label-btn" data-filter="high"><span class="dot dot-high"></span>High</button>
+        <button class="label-btn" data-filter="medium"><span class="dot dot-medium"></span>Medium</button>
+        <button class="label-btn" data-filter="low"><span class="dot dot-low"></span>Low</button>
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-chip">
+        <div class="avatar">TF</div>
+        <div class="user-info"><div class="user-name">My Workspace</div><div class="user-sub">Personal</div></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main" id="main">
+
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1 class="page-title" id="pageTitle">Board View</h1>
+        <div class="task-count" id="taskCountBadge">0 tasks</div>
+      </div>
+      <div class="topbar-right">
+        <div class="search-box">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" id="searchInput" placeholder="Search tasks…"/>
+        </div>
+        <button class="btn btn-primary" id="addTaskBtn"><i class="fa-solid fa-plus"></i> New Task</button>
+      </div>
+    </header>
+
+    <!-- Board View -->
+    <section class="view" id="boardView">
+      <div class="board" id="board">
+        <!-- Columns rendered by JS -->
+      </div>
+    </section>
+
+    <!-- List View -->
+    <section class="view hidden" id="listView">
+      <div class="list-container">
+        <div class="list-header-row">
+          <span>Task</span><span>Priority</span><span>Column</span><span>Actions</span>
+        </div>
+        <div id="listItems"></div>
+      </div>
+    </section>
+
+    <!-- Analytics View -->
+    <section class="view hidden" id="analyticsView">
+      <div class="analytics-grid">
+        <div class="stat-card"><div class="stat-num" id="statTotal">0</div><div class="stat-label">Total Tasks</div></div>
+        <div class="stat-card accent"><div class="stat-num" id="statDone">0</div><div class="stat-label">Completed</div></div>
+        <div class="stat-card"><div class="stat-num" id="statUrgent">0</div><div class="stat-label">Urgent</div></div>
+        <div class="stat-card"><div class="stat-num" id="statProgress">0%</div><div class="stat-label">Progress</div></div>
+      </div>
+      <div class="analytics-row">
+        <div class="chart-card">
+          <div class="chart-title">Tasks by Column</div>
+          <div class="bar-chart" id="barChart"></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Priority Breakdown</div>
+          <div class="donut-wrap" id="donutChart"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal -->
+  <div class="modal-overlay hidden" id="modalOverlay">
+    <div class="modal" id="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modalTitle">New Task</h2>
+        <button class="modal-close" id="modalClose"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Task Title <span class="req">*</span></label>
+          <input type="text" id="taskTitle" placeholder="What needs to be done?" />
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <textarea id="taskDesc" rows="3" placeholder="Add a description…"></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Priority</label>
+            <div class="priority-select" id="prioritySelect">
+              <button class="prio-btn" data-p="urgent">🔴 Urgent</button>
+              <button class="prio-btn" data-p="high">🟠 High</button>
+              <button class="prio-btn selected" data-p="medium">🟡 Medium</button>
+              <button class="prio-btn" data-p="low">🟢 Low</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Column</label>
+            <select id="taskColumn">
+              <option value="todo">To Do</option>
+              <option value="inprogress">In Progress</option>
+              <option value="review">Review</option>
+              <option value="done">Done</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Due Date</label>
+          <input type="date" id="taskDue"/>
+        </div>
+        <input type="hidden" id="editingTaskId"/>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" id="cancelBtn">Cancel</button>
+        <button class="btn btn-primary" id="saveTaskBtn">Save Task</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast hidden" id="toast"><i class="fa-solid fa-check-circle"></i><span id="toastMsg"></span></div>
+
+  <!-- Confirm Delete -->
+  <div class="modal-overlay hidden" id="confirmOverlay">
+    <div class="modal confirm-modal">
+      <div class="confirm-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+      <h3>Delete Task?</h3>
+      <p>This action cannot be undone.</p>
+      <div class="confirm-btns">
+        <button class="btn btn-ghost" id="confirmCancel">Cancel</button>
+        <button class="btn btn-danger" id="confirmDelete">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
